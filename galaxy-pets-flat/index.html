@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Galaxy Pets • Grow a Garden</title>
+  <meta name="description" content="Buy coins, level up your pets, and browse the catalog — all in a vibrant galaxy theme." />
+  <link rel="icon" href="favicon.svg"/>
+  <style>
+    :root{
+      --card-bg: rgba(10, 12, 22, 0.7);
+      --card-bd: rgba(255,255,255,0.08);
+      --text: #e9f0ff;
+      --muted: #b6c3ff;
+      --primary: #8f7aff;
+      --accent: #00e5ff;
+      --hot: #ff6cfb;
+      --success: #66ffa6;
+      --warning: #ffd166;
+      --danger: #ff7b7b;
+      --glow: 0 0 24px rgba(143,122,255,0.5), 0 0 48px rgba(0,229,255,0.25);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0; font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text); background:#050616; overflow-x:hidden;
+    }
+    .bg{
+      position:fixed; inset:0; z-index:-2; background: radial-gradient(1200px 800px at 10% 20%, rgba(143,122,255,0.25), transparent 70%),
+      radial-gradient(900px 700px at 80% 30%, rgba(0,229,255,0.22), transparent 60%),
+      radial-gradient(700px 700px at 40% 80%, rgba(255,108,251,0.2), transparent 60%),
+      linear-gradient(180deg, #050616 0%, #080a1a 60%, #0b0e22 100%);
+      animation: floatHue 16s ease-in-out infinite alternate;
+      filter: saturate(1.2);
+    }
+    @keyframes floatHue{ to{ filter: hue-rotate(20deg) saturate(1.35);} }
+    #stars{ position:fixed; inset:0; z-index:-1; pointer-events:none; }
+
+    header{
+      position:sticky; top:0; backdrop-filter:saturate(1.6) blur(10px);
+      background:rgba(5,6,22,0.6); border-bottom:1px solid var(--card-bd);
+    }
+    .wrap{ max-width:1100px; margin:0 auto; padding:16px 20px; }
+    .brand{ display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:0.5px; }
+    .brand .logo{ width:36px; height:36px; border-radius:10px; background: linear-gradient(135deg, var(--primary), var(--accent)); box-shadow: var(--glow); }
+    nav{ display:flex; gap:10px; flex-wrap:wrap; }
+    .nav-link{ color:var(--text); text-decoration:none; padding:10px 14px; border:1px solid transparent; border-radius:999px; transition: all .2s ease; }
+    .nav-link:hover{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,229,255,0.15); }
+    .cta{ background:linear-gradient(135deg,var(--accent),var(--primary)); color:#051018; font-weight:700; }
+
+    main{ padding:26px 20px 80px; }
+    .hero{ display:grid; grid-template-columns: 1.2fr 0.8fr; gap:24px; align-items:center; }
+    @media (max-width: 880px){ .hero{ grid-template-columns:1fr; } }
+
+    .card{ background:var(--card-bg); border:1px solid var(--card-bd); border-radius:18px; box-shadow: var(--glow); }
+    .card.pad{ padding:20px; }
+    .title{ font-size:clamp(28px, 4vw, 46px); line-height:1.05; margin:0 0 12px; }
+    .subtitle{ color:var(--muted); margin:0 0 18px; }
+
+    .grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; }
+    .btn{ display:inline-flex; align-items:center; gap:8px; padding:12px 16px; border-radius:12px; border:1px solid var(--card-bd); color:var(--text); text-decoration:none; transition:.2s; }
+    .btn:hover{ transform: translateY(-1px); box-shadow: var(--glow); }
+    .btn.ghost{ background:rgba(255,255,255,0.02); }
+    .btn.primary{ background:linear-gradient(135deg,var(--primary),var(--accent)); color:#09131e; font-weight:800; }
+
+    .pill{ display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,0.06); border:1px solid var(--card-bd); color:var(--muted); font-size:12px; }
+
+    .section-title{ font-size:22px; margin:6px 0 14px; }
+
+    .list{ display:flex; flex-direction:column; gap:10px; }
+    .list-item{ display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-radius:14px; border:1px solid var(--card-bd); background:rgba(255,255,255,0.03); }
+    .price{ font-weight:900; color:var(--success); }
+
+    .note{ font-size:14px; color:var(--muted); }
+    footer{ border-top:1px solid var(--card-bd); padding:26px 20px; color:var(--muted); background:rgba(5,6,22,0.6); }
+    .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+    .contact{ display:flex; flex-direction:column; gap:8px; }
+    .kbd{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:rgba(255,255,255,0.06); border:1px solid var(--card-bd); padding:4px 8px; border-radius:8px; }
+
+    .badge{ font-size:12px; font-weight:700; padding:6px 10px; border-radius:999px; background: linear-gradient(135deg, rgba(255,108,251,0.25), rgba(0,229,255,0.2)); border:1px solid var(--card-bd); }
+    .divider{ height:1px; background:var(--card-bd); margin:10px 0; }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <header>
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px;">
+      <div class="brand"><div class="logo" aria-hidden="true"></div> <span>Galaxy Pets</span></div>
+      <nav aria-label="Primary">
+        <a class="nav-link" href="#/">Home</a>
+        <a class="nav-link" href="#/buy-coins">Buy Coins</a>
+        <a class="nav-link" href="#/level-up">Level Up Your Pets</a>
+        <a class="nav-link" href="#/pets">View Pets</a>
+        <a class="nav-link cta" href="#/limited">Limited Sale</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="app" tabindex="-1"></main>
+
+  <footer>
+    <div class="wrap">
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <span class="badge">Grow a Garden • Galaxy Theme</span>
+        <span class="pill">Static • GitHub Pages Ready</span>
+      </div>
+      <div class="note" style="margin-top:8px;">No edits needed. This site auto-generates a GitHub Issue link for coin purchases based on the repository that hosts it.</div>
+    </div>
+  </footer>
+
+  <script>
+    // Stars background
+    (function(){
+      const c = document.getElementById('stars');
+      const ctx = c.getContext('2d');
+      let w, h, stars;
+      function resize(){ w = c.width = innerWidth; h = c.height = innerHeight; makeStars(); }
+      function makeStars(){
+        const count = Math.min(250, Math.floor((w*h)/8000));
+        stars = Array.from({length: count}, ()=>({
+          x: Math.random()*w,
+          y: Math.random()*h,
+          z: Math.random()*0.8 + 0.2,
+          s: Math.random()*1.2 + 0.2
+        }));
+      }
+      function draw(){
+        ctx.clearRect(0,0,w,h);
+        for(const st of stars){
+          const alpha = 0.5 + Math.sin((performance.now()/800)*st.z)*0.5;
+          ctx.fillStyle = `rgba(${200+55*st.z|0}, ${210+30*st.z|0}, 255, ${0.25+0.55*alpha})`;
+          ctx.beginPath(); ctx.arc(st.x, st.y, st.s, 0, Math.PI*2); ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+      addEventListener('resize', resize, {passive:true}); resize(); draw();
+    })();
+
+    // Simple Router
+    const app = document.getElementById('app');
+    const routes = {
+      '/': homePage,
+      '/buy-coins': buyCoinsPage,
+      '/level-up': levelUpPage,
+      '/pets': petsPage,
+      '/limited': limitedPage,
+    };
+    function renderRoute(){
+      const hash = location.hash.replace('#','') || '/';
+      const view = routes[hash] || notFound;
+      app.innerHTML = view();
+      app.focus({preventScroll:true});
+    }
+    addEventListener('hashchange', renderRoute);
+    addEventListener('DOMContentLoaded', renderRoute);
+
+    // Helpers
+    function chip(text){ return `<span class="pill">${text}</span>`; }
+    function btn(href, text, kind='ghost'){ return `<a class="btn ${kind}" href="${href}">${text}</a>`; }
+
+    // Build a GitHub Issue link dynamically for the repo that hosts this site
+    function makeIssueURL(kind){
+      // Expected Pages URL patterns:
+      // 1) Project Pages: https://USERNAME.github.io/REPO/
+      // 2) User/Org Pages (root): https://USERNAME.github.io/
+      const host = location.host; // e.g., silverakiz.github.io
+      const path = location.pathname.replace(/^\/|\/$/g, ''); // e.g., galaxy-pets or ''
+      const m = host.match(/^([^.]+)\.github\.io$/);
+      if(!m){ return null; } // Not on GitHub Pages
+      const username = m[1];
+      const repo = path.split('/')[0] || `${username}.github.io`; // handle user-page root
+      const title = encodeURIComponent(kind === 'coins' ? 'Buy Coins' : 'Level Up Request');
+      const body = encodeURIComponent(
+`Please provide the following details:
+
+- Your username:
+- Desired amount (coins) or pet + target level:
+- Preferred method (PayPal/Cash App/Venmo/Zelle):
+- Notes:
+
+_Submitted from Galaxy Pets site._`
+      );
+      const labels = encodeURIComponent(kind === 'coins' ? 'coins' : 'service');
+      return `https://github.com/${username}/${repo}/issues/new?title=${title}&body=${body}&labels=${labels}`;
+    }
+
+    // Pages
+    function homePage(){
+      return `
+        <section class="hero">
+          <div class="card pad">
+            <h1 class="title">Welcome to <span style="background:linear-gradient(135deg,var(--accent),var(--primary)); -webkit-background-clip:text; background-clip:text; color:transparent;">Galaxy Pets</span></h1>
+            <p class="subtitle">Adopt mythical companions, earn coins, and level up your pets — all under a neon night sky.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              ${btn('#/buy-coins','Buy Coins','primary')}
+              ${btn('#/level-up','Level Up Your Pets')}
+              ${btn('#/pets','View Pets')}
+              ${btn('#/limited','Limited Sale')}
+            </div>
+            <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+              ${chip('Modern UI')} ${chip('Galaxy Theme')} ${chip('GitHub Issues Contact')}
+            </div>
+          </div>
+          <div class="card pad">
+            <h2 class="section-title">Quick Info</h2>
+            <div class="list">
+              <div class="list-item"><span>Coin Purchases</span><span class="price">Open a GitHub Issue</span></div>
+              <div class="list-item"><span>Level-Up Price</span><span class="price">500 coins</span></div>
+              <div class="list-item"><span>Limited Deal</span><span class="price">Any pet → Level 50 for $5</span></div>
+            </div>
+            <p class="note" style="margin-top:10px;">No email or Discord needed — requests go through your site’s GitHub repository Issues.</p>
+          </div>
+        </section>
+        <section style="margin-top:24px;" class="grid">
+          <div class="card pad">
+            <h3 class="section-title">Start with Coins</h3>
+            <p class="note">Use the button to open a coin purchase request in this site’s GitHub repository.</p>
+            ${btn('#/buy-coins','Go to Buy Coins','primary')}
+          </div>
+          <div class="card pad">
+            <h3 class="section-title">Boost Your Pets</h3>
+            <p class="note">Flat rate leveling: <strong>500 coins</strong> per level-up session.</p>
+            ${btn('#/level-up','Level Up Your Pets','primary')}
+          </div>
+          <div class="card pad">
+            <h3 class="section-title">Browse the Catalog</h3>
+            <p class="note">From 🍟 FRENCH FRY FERRET to 🟥 RED KIT — discover your next companion.</p>
+            ${btn('#/pets','View Pets','primary')}
+          </div>
+        </section>
+      `;
+    }
+
+    function buyCoinsPage(){
+      const issue = makeIssueURL('coins');
+      const disabled = !issue;
+      return `
+        <section class="grid">
+          <div class="card pad">
+            <h2 class="title" style="font-size:32px;">Buy Coins</h2>
+            <p class="subtitle">All coin purchases are handled by opening a request in this site’s GitHub repository.</p>
+            <div class="contact">
+              <div class="list-item" style="gap:10px; ${disabled ? 'opacity:.6' : ''}">
+                <span>Open Purchase Request</span>
+                <a class="btn ${disabled ? '' : 'primary'}" ${disabled ? '' : `href="${issue}"`} ${disabled ? 'aria-disabled="true"' : ''}>
+                  ${disabled ? 'Available after publishing on GitHub Pages' : 'Open GitHub Issue'}
+                </a>
+              </div>
+              <p class="note">If this says “Available after publishing…”, publish the site to GitHub Pages first, then this button will auto-link to your repo’s Issues.</p>
+            </div>
+          </div>
+          <div class="card pad">
+            <h3 class="section-title">How It Works</h3>
+            <ol class="note" style="line-height:1.7;">
+              <li>Click “Open GitHub Issue”.</li>
+              <li>Fill in your details and submit the Issue.</li>
+              <li>You’ll get a response in the Issue with next steps.</li>
+            </ol>
+          </div>
+        </section>
+      `;
+    }
+
+    function levelUpPage(){
+      const issue = makeIssueURL('level');
+      const disabled = !issue;
+      return `
+        <section class="grid">
+          <div class="card pad">
+            <h2 class="title" style="font-size:32px;">Level Up Your Pets</h2>
+            <p class="subtitle">Pricing is simple: <strong>500 coins</strong> per level-up service.</p>
+            <div class="list">
+              <div class="list-item"><span>Level-Up Service</span><span class="price">500 coins</span></div>
+            </div>
+            <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; ${disabled ? 'opacity:.6' : ''}">
+              <a class="btn ${disabled ? '' : 'primary'}" ${disabled ? 'aria-disabled="true"' : `href="${issue}"`}>${disabled ? 'Available after publishing on GitHub Pages' : 'Request Level-Up (GitHub Issue)'}</a>
+            </div>
+            <p class="note" style="margin-top:10px;">Issues keep everything trackable without needing email or Discord.</p>
+          </div>
+        </section>
+      `;
+    }
+
+    function petsPage(){
+      const pets = [
+        {name:'🍟 FRENCH FRY FERRET', price:1, group:1},
+        {name:'🐦‍⬛ GRIFFIN', price:1, group:1},
+        {name:'🐓 COCKITRICE', price:1, group:1},
+        {name:'🐥 GOLDEN GOOSE', price:1, group:1},
+        {name:'🟦 CORRUPTED KITSUNE', price:1, group:1},
+        {name:'🪙 DRAGON FLY', price:2, group:2},
+        {name:'🦖 T REX', price:2, group:2},
+        {name:'🦑 MIMIC', price:2, group:2},
+        {name:'🦋 BUTTERFLY', price:6, group:3},
+        {name:'🟤🙇🏿 SPINO', price:6, group:3},
+        {name:'🦊 FENNEC FOX', price:8, group:4},
+        {name:'🐝 DISCO BEE', price:12, group:5},
+        {name:'🦝 RACCOON', price:15, group:6},
+        {name:'🟥 RED KIT', price:28, group:7},
+      ];
+      const groups = [
+        {id:1, label:'$1 Tier'},
+        {id:2, label:'$2 Tier'},
+        {id:3, label:'$6 Tier'},
+        {id:4, label:'$8 Tier'},
+        {id:5, label:'$12 Tier'},
+        {id:6, label:'$15 Tier'},
+        {id:7, label:'$28 Tier'},
+      ];
+      function renderList(){
+        return groups.map(g=>{
+          const items = pets.filter(p=>p.group===g.id);
+          if(!items.length) return '';
+          return `
+            <div class="card pad">
+              <h3 class="section-title">${g.label}</h3>
+              <div class="list">
+                ${items.map(p=>`<div class='list-item'><span>${p.name}</span><span class='price'>$${p.price}</span></div>`).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      return `
+        <section>
+          <div class="grid">
+            ${renderList()}
+          </div>
+          <div class="card pad" style="margin-top:16px;">
+            <h3 class="section-title">Notes</h3>
+            <p class="note">Prices are listed in USD. Availability may vary.</p>
+          </div>
+        </section>
+      `;
+    }
+
+    function limitedPage(){
+      return `
+        <section class="grid">
+          <div class="card pad">
+            <h2 class="title" style="font-size:32px;">🍭 New Limited Sale</h2>
+            <p class="subtitle">ANY PET to <strong>Level 50</strong> — takes around <strong>30–40 mins</strong> — <span class="price">$5</span></p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <a class="btn primary" href="#/level-up">Request Level-Up</a>
+              ${btn('#/buy-coins','Buy Coins')}
+              ${btn('#/pets','View Pets')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function notFound(){
+      return `<div class="card pad"><h2>Not Found</h2><p class="note">The page you’re looking for doesn’t exist. Try the navigation above.</p></div>`;
+    }
+  </script>
+</body>
+</html>
